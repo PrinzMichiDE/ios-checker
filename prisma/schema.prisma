@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  password String // Gehashtes Passwort (bcrypt) / Hashed password (bcrypt)
+  role     String @default("mitarbeiter") // z.B. 'mitarbeiter' oder 'fuehrungskraft' / e.g. 'mitarbeiter' or 'fuehrungskraft'
+}
+
+model Fragenkatalog {
+  id                 Int                   @id @default(autoincrement())
+  fragen             String                // Verschlüsseltes JSON / Encrypted JSON
+  erstellungsdatum   DateTime              @default(now())
+  hash               String                // Integritäts-Hash / Integrity hash
+  MitarbeiterErgebnis MitarbeiterErgebnis[]
+}
+
+model MitarbeiterErgebnis {
+  id              Int           @id @default(autoincrement())
+  userId          String        // Benutzer-ID, aus Session/Claim / user id from session/claim
+  fragenkatalogId Int
+  antworten       String        // Verschlüsseltes JSON-Array / Encrypted JSON array
+  punkte          Int
+  datum           DateTime      @default(now())
+  auditLog        String        // JSON-Log inkl. Auth-Typ / JSON log incl. auth type
+  Fragenkatalog   Fragenkatalog @relation(fields: [fragenkatalogId], references: [id])
+}

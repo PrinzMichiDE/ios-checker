@@ -1,0 +1,198 @@
+# ISO-Check Dokumentation
+
+Willkommen bei der ISO-Check Dokumentation! Diese App ist eine Wissens-Check-Lösung für Mitarbeiter mit ISO 27001 Compliance.
+
+## 🚀 Schnellstart
+
+### Voraussetzungen
+
+- Node.js 18+ 
+- npm oder yarn
+- SQLite (für Entwicklung)
+
+### Installation
+
+```bash
+# Repository klonen
+git clone <repository-url>
+cd iso-check/web
+
+# Abhängigkeiten installieren
+npm install
+
+# Datenbank initialisieren
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
+
+# Entwicklungsserver starten
+npm run dev
+```
+
+### Erste Schritte
+
+1. **Anmeldung**: Verwenden Sie einen der Demo-Benutzer
+2. **Quiz starten**: Beantworten Sie die monatlichen Fragen
+3. **Dashboard**: Überwachen Sie die Ergebnisse (Führungskräfte)
+
+## 👥 Benutzerrollen
+
+### Mitarbeiter
+- Quiz beantworten
+- Ergebnisse einsehen
+- Monatliche Teilnahme
+
+### Führungskräfte
+- Dashboard mit Übersicht
+- Teilnehmer-Performance
+- Export-Funktionen
+
+### ISO-Auditoren
+- Vollständiger Zugriff
+- Audit-Logs
+- Compliance-Berichte
+
+## 🔐 Authentifizierung
+
+### OAuth (Azure Entra ID)
+- Standard-Authentifizierung
+- Single Sign-On
+- MFA-Unterstützung
+
+### Basic Auth (Fallback)
+- Für lokale Entwicklung
+- Strenge Sicherheitsrichtlinien
+- Rate-Limiting
+
+## 📊 API-Dokumentation
+
+Die vollständige API-Referenz finden Sie unter:
+- [Swagger UI](/api-docs) - Interaktive API-Dokumentation
+- [API Endpoints](/docs/api) - Detaillierte Endpunkt-Beschreibung
+
+## 🏗️ Architektur
+
+### Frontend
+- **Next.js 15** mit App Router
+- **React 19** mit Hooks
+- **Tailwind CSS** für Styling
+- **TypeScript** für Typsicherheit
+
+### Backend
+- **Next.js API Routes**
+- **Prisma ORM** mit SQLite
+- **NextAuth.js** für Authentifizierung
+- **AES-GCM** Verschlüsselung
+
+### Datenbank
+- **SQLite** (Entwicklung)
+- **Verschlüsselte Felder** für sensible Daten
+- **Audit-Logs** für Compliance
+
+## 🔒 Sicherheit
+
+### ISO 27001 Compliance
+- **A.5** - Informationssicherheitsrichtlinien
+- **A.8** - Asset Management
+- **A.9** - Access Control
+- **A.12** - Operations Security
+- **A.14** - System Acquisition
+- **A.16** - Incident Management
+
+### Implementierte Maßnahmen
+- TLS 1.3 Verschlüsselung
+- JWT-basierte Sessions
+- RBAC (Role-Based Access Control)
+- Input-Validierung mit Zod
+- Strukturiertes Logging
+- Audit-Trails
+
+## 📈 Features
+
+### Quiz-System
+- **Monatliche Fragen**: 15 zufällige Fragen pro Monat
+- **Verschiedene Fragetypen**: Single/Multiple Choice
+- **Sofortiges Feedback**: Nach jeder Antwort
+- **Fortschrittsanzeige**: Visueller Überblick
+
+### Dashboard
+- **KPI-Übersicht**: Teilnehmer, Scores, Kataloge
+- **Detaillierte Analysen**: Nach Benutzer, Fragen, Zeit
+- **Filter-Optionen**: Abteilung, Datum, Benutzer
+- **Export-Funktionen**: CSV-Export der Daten
+
+### Monitoring
+- **Echtzeit-Updates**: Alle 5 Minuten
+- **Performance-Metriken**: Erfolgsquoten, Verbesserungen
+- **Trend-Analysen**: Zeitliche Entwicklungen
+
+## 🧪 Tests
+
+### Unit Tests
+```bash
+npm run test
+```
+
+### E2E Tests
+```bash
+npm run test:e2e
+```
+
+### Security Tests
+```bash
+npm run test:security
+```
+
+## 🚀 Deployment
+
+### Produktionsumgebung
+```bash
+# Build erstellen
+npm run build
+
+# Produktionsserver starten
+npm start
+```
+
+### Umgebungsvariablen
+```env
+# Authentifizierung
+AZURE_AD_CLIENT_ID=your_client_id
+AZURE_AD_CLIENT_SECRET=your_client_secret
+AZURE_AD_TENANT_ID=your_tenant_id
+NEXTAUTH_URL=https://your-domain.com
+NEXTAUTH_SECRET=your_secret
+
+# Datenbank
+DATABASE_URL=file:./prod.db
+ENCRYPTION_KEY=your_encryption_key
+
+# Sicherheit
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX=100
+```
+
+## 📚 Weitere Ressourcen
+
+- [Entwickler-Guide](/docs/development)
+- [API-Referenz](/docs/api)
+- [Sicherheitsrichtlinien](/docs/security)
+- [Troubleshooting](/docs/troubleshooting)
+
+## 🤝 Beitragen
+
+Wir freuen uns über Beiträge! Bitte lesen Sie unseren [Contributing Guide](/docs/contributing).
+
+## 📞 Support
+
+Bei Fragen oder Problemen:
+- **E-Mail**: support@iso-check.com
+- **Dokumentation**: Diese Seite
+- **API-Docs**: [/api-docs](/api-docs)
+
+---
+
+**Letzte Aktualisierung**: August 2025  
+**Version**: 1.0.0  
+**Status**: Produktionsbereit
+

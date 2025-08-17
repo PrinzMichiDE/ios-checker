@@ -1,0 +1,14 @@
+{
+  "login": {
+    "title": "Sign in",
+    "oauth": "Sign in with Azure Entra ID",
+    "basic": "Basic Auth is less secure – prefer OAuth.",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "error": "Sign in failed",
+    "validation": "Please enter valid credentials (password ≥ 12 characters).",
+    "disabled": "Basic Auth is disabled."
+  }
+}
+
