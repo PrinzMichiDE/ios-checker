@@ -17,8 +17,10 @@ import {
 import QuizQuestion from "@/components/quiz/QuizQuestion";
 import FeedbackModal from "@/components/quiz/FeedbackModal";
 import QuizSummary from "@/components/quiz/QuizSummary";
+import { useCsrf } from "@/hooks/useCsrf";
 
 export default function QuizPage() {
+  const { csrfHeader, isLoading: csrfLoading, error: csrfError, refreshToken, isValid: csrfValid, headerName } = useCsrf();
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [correctCount, setCorrectCount] = useState(0);
@@ -54,13 +56,53 @@ export default function QuizPage() {
   // Quiz-Ergebnis einreichen
   const submitMutation = useMutation({
     mutationFn: async (data: { fragenkatalogId: number; antworten: any[]; punkte: number }) => {
+      // CSRF-Token validieren vor dem Submit
+      if (!csrfValid) {
+        console.warn("CSRF-Token nicht verfügbar, versuche neu zu laden...");
+        const refreshed = await refreshToken();
+        if (!refreshed) {
+          throw new Error("CSRF-Token konnte nicht geladen werden. Bitte laden Sie die Seite neu.");
+        }
+      }
+
       const res = await fetch("/api/quiz/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json", 
+          ...csrfHeader,
+          credentials: "include" // Cookies mitschicken
+        },
         body: JSON.stringify(data),
       });
+      
       if (!res.ok) {
         const errorData = await res.json();
+        if (errorData.error === "CSRF_INVALID") {
+          // CSRF-Fehler - Token neu laden und erneut versuchen
+          console.warn("CSRF-Token ungültig, versuche neu zu laden...");
+          const refreshed = await refreshToken();
+          if (refreshed) {
+            // Erneut versuchen mit neuem Token
+            const retryRes = await fetch("/api/quiz/submit", {
+              method: "POST",
+              headers: { 
+                "Content-Type": "application/json", 
+                ...(await refreshToken() ? { [headerName]: await refreshToken() } : {}),
+                credentials: "include"
+              },
+              body: JSON.stringify(data),
+            });
+            
+            if (!retryRes.ok) {
+              const retryErrorData = await retryRes.json();
+              throw new Error(retryErrorData.error || "Fehler beim Einreichen des Quiz");
+            }
+            
+            return retryRes.json();
+          } else {
+            throw new Error("CSRF-Token konnte nicht erneuert werden. Bitte laden Sie die Seite neu.");
+          }
+        }
         throw new Error(errorData.error || "Fehler beim Einreichen des Quiz");
       }
       return res.json();
@@ -74,6 +116,38 @@ export default function QuizPage() {
       // Hier könnte eine Fehlermeldung angezeigt werden
     },
   });
+
+  // CSRF-Fehler anzeigen
+  if (csrfError && !csrfLoading) {
+    return (
+      <div className="min-h-dvh bg-gradient-to-br from-red-50 via-white to-red-50 p-6">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-red-100 rounded-full mb-6">
+            <XCircleIcon className="w-10 h-10 text-red-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">CSRF-Token Fehler</h2>
+          <p className="text-gray-600 mb-6">
+            Der Sicherheitstoken konnte nicht geladen werden: {csrfError}
+          </p>
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={refreshToken}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+            >
+              <CheckBadgeIcon className="w-5 h-5" />
+              Erneut versuchen
+            </button>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200"
+            >
+              Seite neu laden
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Berechnete Werte
   const catalog = data?.data;

@@ -1,0 +1,76 @@
+---
+title: SAML-Konfiguration
+description: Einrichtung von SAML SSO und Gruppen-Sync in ISO-Check
+---
+
+## Überblick / Overview
+
+Diese Seite beschreibt, wie SAML SSO für ISO-Check eingerichtet wird und wie optional Gruppen zu Rollen gemappt werden können.
+
+## Voraussetzungen / Prerequisites
+
+- Admin-Rolle in ISO-Check
+- Zugriff auf den IdP (z. B. Azure AD, Okta) mit Berechtigung, eine SAML-App zu erstellen
+- Zertifikat (X.509 PEM) des IdP
+
+## Konfiguration / Configuration
+
+1. Environment-Variablen
+
+```env
+SENTRY_DSN=
+NEXTAUTH_SECRET=...
+NEXTAUTH_URL=https://your.domain
+```
+
+2. Admin UI öffnen: `/admin` → Tab „saml“
+
+3. Felder setzen:
+
+- enabled: Aktiviert SAML
+- entrypoint: SSO URL des IdP (HTTP-Redirect Binding)
+- issuer: EntityID / Audience
+- cert: X.509 Zertifikat (PEM, ohne Passwort)
+- groupMapping: JSON-Objekt, das IdP-Gruppennamen auf ISO-Check-Rollen mappt
+
+Beispiel für groupMapping:
+
+```json
+{
+  "SecurityTeam": "admin",
+  "Managers": "fuehrungskraft",
+  "Auditors": "iso-auditor",
+  "Employees": "mitarbeiter"
+}
+```
+
+4. Speichern klicken
+
+## API-Endpunkte / API Endpoints
+
+- `GET /api/admin/saml/config` – aktuellen Stand abrufen
+- `POST /api/admin/saml/config` – Konfiguration aktualisieren
+
+Request-Body (Beispiel):
+
+```json
+{
+  "enabled": true,
+  "entrypoint": "https://login.microsoftonline.com/<tenant>/saml2",
+  "issuer": "https://your.domain/saml/metadata",
+  "cert": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----",
+  "groupMapping": "{\"SecurityTeam\":\"admin\"}"
+}
+```
+
+## Gruppen-Sync (optional) / Group Sync (optional)
+
+Mit einem zukünftigen Sync-Endpunkt können IdP-Gruppen zyklisch auf ISO-Check-Rollen gemappt werden. Aktuell kann das Mapping bereits in der Konfiguration hinterlegt werden; der automatische Sync folgt.
+
+## Sicherheit / Security Notes
+
+- Zertifikate sicher speichern und rotieren
+- Nur TLS, Strict CSP, httpOnly/sameSite Cookies
+- Logs keine geheimen Informationen enthalten
+
+

@@ -1,12 +1,111 @@
 openapi: 3.1.0
 info:
   title: iso-check API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Deutsch: API für Quiz, Dashboard und Webhook.
     English: API for quiz, dashboard and webhook.
 servers:
   - url: http://localhost:3000
+security:
+  - OAuth2: []
+  - BasicAuth: []
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes: {}
+    BasicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: string
+        details:
+          nullable: true
+        meta:
+          nullable: true
+    ApiSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          nullable: true
+        meta:
+          nullable: true
+    QuizSubmitRequest:
+      type: object
+      required: [fragenkatalogId, antworten, punkte]
+      properties:
+        fragenkatalogId:
+          type: integer
+          minimum: 1
+        antworten:
+          type: array
+          items: {}
+        punkte:
+          type: integer
+          minimum: 0
+    QuizResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        fragen:
+          type: object
+        maxPunkte:
+          type: integer
+        totalAvailable:
+          type: integer
+        dailySelection:
+          type: boolean
+        date:
+          type: string
+          format: date-time
+    DashboardResponse:
+      type: object
+      properties:
+        participants:
+          type: integer
+        avgScore:
+          type: number
+        participantStats:
+          type: array
+          items: {}
+        questionStats:
+          type: array
+          items: {}
+        timeDistribution:
+          type: array
+          items: {}
+        catalogStats:
+          type: object
+        currentCatalog:
+          type: object
+        detailedAnswers:
+          type: array
+          items: {}
+        filters:
+          type: object
+        recentResults:
+          type: array
+          items: {}
 paths:
   /api/quiz:
     get:
@@ -14,6 +113,27 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/QuizResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
   /api/quiz/submit:
     post:
       summary: Submit quiz results
@@ -22,29 +142,80 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                fragenkatalogId:
-                  type: integer
-                antworten:
-                  type: array
-                  items: {}
-                punkte:
-                  type: integer
+              $ref: '#/components/schemas/QuizSubmitRequest'
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
   /api/dashboard:
     get:
       summary: Get aggregated metrics
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DashboardResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
   /api/webhook:
     post:
       summary: Ingest new questionnaire via webhook (HMAC)
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Replay Detected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 
 

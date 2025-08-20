@@ -104,7 +104,7 @@ export default function ApiDocsPage() {
           </p>
           <div className="mt-4 flex items-center gap-4 text-sm">
             <span className="bg-blue-500 px-2 py-1 rounded">Version {spec.info?.version || '1.0.0'}</span>
-            <span className="bg-blue-500 px-2 py-1 rounded">OpenAPI {spec.openapi || '3.0.0'}</span>
+            <span className="bg-blue-500 px-2 py-1 rounded">OpenAPI {spec.openapi || '3.0.3'}</span>
           </div>
         </div>
       </div>
@@ -118,6 +118,8 @@ export default function ApiDocsPage() {
           defaultModelExpandDepth={2}
           supportedSubmitMethods={['get', 'post', 'put', 'delete', 'patch']}
           tryItOutEnabled={true}
+          persistAuthorization={true}
+          oauth2RedirectUrl={typeof window !== 'undefined' ? `${window.location.origin}/api-docs` : undefined}
           requestInterceptor={(request: any) => {
             // Automatisch Authorization-Header hinzufügen wenn verfügbar
             const token = localStorage.getItem('auth-token');

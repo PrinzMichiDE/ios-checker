@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth";
 import prisma from "@/lib/prismaClient";
 import { decryptAesGcm } from "@/lib/crypto";
+import { err, ok } from "@/lib/apiResponse";
+import { checkRateLimit, rateLimitKeyParts } from "@/lib/rateLimit";
+import { assertRole } from "@/lib/rbac";
 
 // Deutsch/English: Dashboard-API für Führungskräfte und ISO-Auditoren mit detaillierten Analysen
 export async function GET(request: NextRequest) {
@@ -10,31 +13,67 @@ export async function GET(request: NextRequest) {
     // Authentifizierung prüfen
     const session = await getServerSession(authOptions);
     if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: "UNAUTHORIZED" },
-        { status: 401 }
-      );
+      return err("UNAUTHORIZED", { status: 401 });
     }
 
-    // Benutzerrolle aus der Datenbank abrufen
-    const user = await prisma.user.findFirst({
-      where: { username: session.user.name! },
-      select: { role: true }
-    });
+    console.log("Dashboard API - Session User:", session.user);
 
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "USER_NOT_FOUND" },
-        { status: 404 }
-      );
+    // Benutzerrolle aus der Session oder Datenbank abrufen
+    let userRole = (session.user as any).role;
+    
+    if (!userRole) {
+      // Fallback: Rolle aus der Datenbank abrufen
+      const user = await prisma.user.findFirst({
+        where: { username: session.user.name! },
+        select: { 
+          role: true,
+          userRoles: {
+            select: {
+              role: {
+                select: { name: true }
+              }
+            }
+          }
+        }
+      });
+      
+      if (user) {
+        // Direkte Rolle aus dem User-Model
+        if (user.role) {
+          userRole = user.role;
+        }
+        // Oder erste Rolle aus der UserRole-Beziehung
+        else if (user.userRoles && user.userRoles.length > 0) {
+          userRole = user.userRoles[0].role.name;
+        }
+      }
+      
+      // Fallback: Standard-Rolle
+      if (!userRole) {
+        userRole = "mitarbeiter";
+      }
     }
 
-    // Nur Führungskräfte und ISO-Auditoren haben Zugriff
-    if (!["fuehrungskraft", "iso-auditor"].includes(user.role)) {
-      return NextResponse.json(
-        { success: false, error: "INSUFFICIENT_PERMISSIONS" },
-        { status: 403 }
-      );
+    console.log("Dashboard API - Benutzerrolle:", userRole);
+
+    // Prüfen ob der Benutzer eine der erlaubten Rollen hat
+    const allowedRoles = ["fuehrungskraft", "iso-auditor", "admin"];
+    const hasPermission = allowedRoles.includes(userRole);
+    
+    if (!hasPermission) {
+      console.log("Dashboard API - Keine ausreichenden Berechtigungen:", { userRole, allowedRoles });
+      return err("INSUFFICIENT_PERMISSIONS", { 
+        status: 403, 
+        details: `Benutzer hat Rolle: ${userRole}, benötigt: ${allowedRoles.join(" oder ")}` 
+      });
+    }
+
+    console.log("Dashboard API - Zugriff gewährt für Rolle:", userRole);
+
+    // Rate Limit pro Nutzer
+    const rl = checkRateLimit(rateLimitKeyParts(["dashboard", session.user.name ?? "anon"]));
+    if (!rl.allowed) {
+      return err("RATE_LIMITED", { status: 429, meta: { resetAt: rl.resetAt } });
     }
 
     // URL-Parameter für Filterung
@@ -66,27 +105,24 @@ export async function GET(request: NextRequest) {
     // Wenn keine Ergebnisse gefunden wurden, leere Arrays zurückgeben
     if (results.length === 0) {
       console.log("Dashboard API - Keine Ergebnisse gefunden, gebe leere Daten zurück");
-      return NextResponse.json({
-        success: true,
-        data: {
-          participants: 0,
-          avgScore: 0,
-          participantStats: [],
-          questionStats: [],
-          timeDistribution: [],
-          catalogStats: {
-            total: 0,
-            latest: null,
-            active: 0
-          },
-          filters: {
-            department,
-            startDate,
-            endDate,
-            specificUser
-          },
-          recentResults: []
-        }
+      return ok({
+        participants: 0,
+        avgScore: 0,
+        participantStats: [],
+        questionStats: [],
+        timeDistribution: [],
+        catalogStats: {
+          total: 0,
+          latest: null,
+          active: 0,
+        },
+        filters: {
+          department,
+          startDate,
+          endDate,
+          specificUser,
+        },
+        recentResults: [],
       });
     }
 
@@ -154,14 +190,6 @@ export async function GET(request: NextRequest) {
       console.log(`Abteilungsfilter: ${department} (Platzhalter)`);
     }
 
-    // Statistiken berechnen
-    const totalParticipants = decryptedResults.length;
-    const avgScore = totalParticipants > 0 
-      ? decryptedResults.reduce((sum, result) => sum + result.punkte, 0) / totalParticipants 
-      : 0;
-
-    console.log("Dashboard API - Statistiken:", { totalParticipants, avgScore });
-
     // Fragenkatalog-Statistiken
     const catalogStats = await prisma.fragenkatalog.findMany({
       select: {
@@ -212,6 +240,18 @@ export async function GET(request: NextRequest) {
 
     console.log("Dashboard API - Fragenkatalog geladen:", catalogQuestions?.length || 0);
 
+    // Statistiken berechnen
+    const totalParticipants = decryptedResults.length;
+    const totalPoints = totalParticipants > 0 
+      ? decryptedResults.reduce((sum, result) => sum + result.punkte, 0) / totalParticipants 
+      : 0;
+    
+    // Fragenkatalog laden für korrekte Prozent-Berechnung
+    const maxPossibleScore = catalogQuestions.length || 1; // Fallback: 1 um Division durch 0 zu vermeiden
+    const avgScore = (totalPoints / maxPossibleScore) * 100;
+
+    console.log("Dashboard API - Statistiken:", { totalParticipants, avgScore, totalPoints, maxPossibleScore });
+
     // Detaillierte Teilnehmeranalyse
     const participantAnalysis = decryptedResults.reduce((acc, result) => {
       const userId = result.userId;
@@ -237,17 +277,30 @@ export async function GET(request: NextRequest) {
     }, {} as Record<string, any>);
 
     // Top-Performer und Verbesserungsbedarf
-    const participantStats = Object.values(participantAnalysis).map((participant: any) => ({
-      userId: participant.userId,
-      avgScore: participant.totalScore / participant.attempts,
-      attempts: participant.attempts,
-      lastAttempt: participant.lastAttempt,
-      totalScore: participant.totalScore
-    }));
+    const participantStats = Object.values(participantAnalysis).map((participant: any) => {
+      const avgPoints = participant.totalScore / participant.attempts;
+      const avgScore = maxPossibleScore > 0 ? (avgPoints / maxPossibleScore) * 100 : 0; // Prozentsatz berechnen
+      
+      return {
+        userId: participant.userId,
+        avgScore: avgScore, // Jetzt als Prozentsatz
+        avgPoints: avgPoints, // Absolute Punkte für Debugging
+        attempts: participant.attempts,
+        lastAttempt: participant.lastAttempt,
+        totalScore: participant.totalScore,
+        maxPossibleScore: maxPossibleScore
+      };
+    });
 
     participantStats.sort((a, b) => b.avgScore - a.avgScore);
 
     console.log("Dashboard API - Teilnehmer-Statistiken:", participantStats.length);
+    console.log("Dashboard API - Erste Teilnehmer-Scores:", participantStats.slice(0, 3).map(p => ({ 
+      userId: p.userId, 
+      avgScore: p.avgScore, 
+      avgPoints: p.avgPoints,
+      maxPossibleScore: p.maxPossibleScore 
+    })));
 
     // Fragen-spezifische Analyse
     const questionAnalysis = decryptedResults.reduce((acc, result) => {
@@ -299,7 +352,6 @@ export async function GET(request: NextRequest) {
     });
 
     const responseData = {
-      success: true,
       data: {
         // Übersicht
         participants: totalParticipants,
@@ -363,14 +415,14 @@ export async function GET(request: NextRequest) {
       timeDistributionCount: responseData.data.timeDistribution.length
     });
 
-    return NextResponse.json(responseData);
+    return ok(responseData.data);
 
   } catch (error) {
     console.error("Dashboard API Fehler:", error);
-    return NextResponse.json(
-      { success: false, error: "INTERNAL_ERROR" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return err("INTERNAL_ERROR", { status: 500, details: error.message });
+    }
+    return err("INTERNAL_ERROR", { status: 500 });
   }
 }
 

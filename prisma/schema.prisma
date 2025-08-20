@@ -16,6 +16,10 @@ model User {
   username String @unique
   password String // Gehashtes Passwort (bcrypt) / Hashed password (bcrypt)
   role     String @default("mitarbeiter") // z.B. 'mitarbeiter' oder 'fuehrungskraft' / e.g. 'mitarbeiter' or 'fuehrungskraft'
+
+  // Relationale RBAC
+  userRoles UserRole[]
+  groupMembers GroupMember[]
 }
 
 model Fragenkatalog {
@@ -35,4 +39,71 @@ model MitarbeiterErgebnis {
   datum           DateTime      @default(now())
   auditLog        String        // JSON-Log inkl. Auth-Typ / JSON log incl. auth type
   Fragenkatalog   Fragenkatalog @relation(fields: [fragenkatalogId], references: [id])
+}
+
+// Rollen / Roles
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users UserRole[]
+  groups GroupRole[]
+  pageAccessRoles PageAccessRole[]
+}
+
+// Benutzer-Rollen Zuordnung / User to roles mapping
+model UserRole {
+  userId Int
+  roleId Int
+  user   User @relation(fields: [userId], references: [id])
+  role   Role @relation(fields: [roleId], references: [id])
+  @@id([userId, roleId])
+}
+
+// Gruppen / Groups
+model Group {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  members GroupMember[]
+  roles   GroupRole[]
+}
+
+model GroupMember {
+  groupId Int
+  userId  Int
+  group   Group @relation(fields: [groupId], references: [id])
+  user    User  @relation(fields: [userId], references: [id])
+  @@id([groupId, userId])
+}
+
+model GroupRole {
+  groupId Int
+  roleId  Int
+  group   Group @relation(fields: [groupId], references: [id])
+  role    Role  @relation(fields: [roleId], references: [id])
+  @@id([groupId, roleId])
+}
+
+// Seitenzugriff / Page Access control
+model PageAccess {
+  id   Int    @id @default(autoincrement())
+  path String @unique
+  roles PageAccessRole[]
+}
+
+model PageAccessRole {
+  pageAccessId Int
+  roleId       Int
+  pageAccess   PageAccess @relation(fields: [pageAccessId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id])
+  @@id([pageAccessId, roleId])
+}
+
+// SAML Konfiguration / SAML configuration storage
+model SAMLConfig {
+  id          Int     @id @default(1)
+  enabled     Boolean @default(false)
+  entrypoint  String?
+  issuer      String?
+  cert        String? // PEM
+  groupMapping String? // JSON: { "groupName": "roleName", ... }
 }

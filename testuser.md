@@ -1,6 +1,6 @@
 Als Führungskraft einloggen (fuehrungskraft / Fuehrung!123456)
 Als ISO-Auditor einloggen (iso-auditor / Auditor!123456)
-
+Als Admin einloggen (admin / ChangeMe!123456)
 
 
 # NextAuth Konfiguration

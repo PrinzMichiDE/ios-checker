@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Wissens-Check App",
   description: "ISO 27001-konforme Wissens-Check-Anwendung für Mitarbeiter",
+  other: {
+    // CSRF-Token-Cookie setzen bei erster Auslieferung via Middleware/Server Actions – hier nur Meta-Reserve
+  }
 };
 
 export default function RootLayout({

@@ -10,5 +10,22 @@
     "validation": "Bitte gültige Zugangsdaten eingeben (Passwort ≥ 12 Zeichen).",
     "disabled": "Basic Auth ist deaktiviert."
   }
+  ,
+  "dashboard": {
+    "title": "Dashboard",
+    "filters": "Filter",
+    "noData": "Keine Daten verfügbar"
+  },
+  "quiz": {
+    "title": "Täglicher Wissens-Check",
+    "start": "Quiz starten",
+    "submit": "Antworten einreichen"
+  },
+  "mfa": {
+    "title": "Mehrfaktor-Authentifizierung",
+    "prompt": "Bitte geben Sie Ihren TOTP-Code ein.",
+    "verify": "Bestätigen",
+    "error": "MFA-Validierung fehlgeschlagen"
+  }
 }
 

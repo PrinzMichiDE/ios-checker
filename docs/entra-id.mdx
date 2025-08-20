@@ -1,0 +1,63 @@
+---
+title: Azure Entra ID – Einrichtung
+description: Anleitung zur Einrichtung von Azure Entra ID (OAuth) und Hinweise zur SAML-Konfiguration
+---
+
+## Ziel
+
+Diese Anleitung beschreibt die Einrichtung von Azure Entra ID für die Anmeldung in ISO-Check (OAuth) sowie die relevanten Felder, falls SAML genutzt wird.
+
+## A) OAuth (empfohlen)
+
+1. App-Registrierung in Azure Portal
+   - Azure Active Directory → App registrations → New registration
+   - Name: "ISO-Check"
+   - Supported account types: je nach Bedarf (Single tenant / Multitenant)
+   - Redirect URI (web): `https://<your-domain>/api/auth/callback/azure-ad`
+
+2. Client-ID und Secret
+   - Application (client) ID kopieren → `AZURE_AD_CLIENT_ID`
+   - Client secret erstellen → `AZURE_AD_CLIENT_SECRET`
+   - Directory (tenant) ID → `AZURE_AD_TENANT_ID`
+
+3. ISO-Check .env konfigurieren
+
+```env
+NEXTAUTH_URL=https://your-domain
+NEXTAUTH_SECRET=your-strong-secret
+AZURE_AD_CLIENT_ID=...
+AZURE_AD_CLIENT_SECRET=...
+AZURE_AD_TENANT_ID=...
+```
+
+4. Login testen
+   - `/login` öffnen und Azure-Button verwenden.
+
+## B) SAML (optional)
+
+Falls SAML statt OAuth verwendet wird:
+
+1. Werte im Admin-Panel setzen (`/admin` → SAML)
+   - `enabled`: aktivieren
+   - `entrypoint`: SSO URL des IdP (Redirect)
+   - `issuer`: Entity ID / Audience
+   - `cert`: IdP Zertifikat (PEM)
+   - `groupMapping`: JSON Mapping IdP-Gruppe → ISO-Check-Rolle
+
+2. API-Referenz
+   - `GET /api/admin/saml/config` – aktuellen Stand abrufen
+   - `POST /api/admin/saml/config` – Konfiguration speichern
+   - `POST /api/admin/saml/sync` – Gruppen-Mapping anwenden (Stub)
+
+3. Hinweise
+   - Zertifikatsrotation einplanen
+   - Gruppen-Mapping regelmäßig prüfen
+   - Kombination mit RBAC/PageAccess empfohlen
+
+## Troubleshooting
+
+- Falscher Redirect URI: Callback-URL prüfen
+- 401 bei SAML-Konfig: nur Admin darf Config ändern
+- Token-Fehler: `NEXTAUTH_SECRET` gesetzt?
+
+

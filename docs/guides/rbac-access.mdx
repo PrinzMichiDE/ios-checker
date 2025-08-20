@@ -1,0 +1,27 @@
+---
+title: RBAC & Access
+description: Rollen, Gruppen und Seitenzugriff verwalten
+---
+
+## Überblick
+
+Dieses Kapitel erklärt die rollenbasierte Zugriffskontrolle (RBAC) und die Seitenzugriffssteuerung (PageAccess).
+
+## Rollen & Gruppen
+
+- Rollen: `mitarbeiter`, `fuehrungskraft`, `iso-auditor`, `admin`
+- Gruppen: beliebig, können Rollen zugewiesen bekommen
+- Zuweisung: Admin-UI → Rollen-Tab (Nutzern oder Gruppen Rollen zuweisen/entziehen)
+
+## Seitenzugriff (PageAccess)
+
+- Admin-UI → Access-Tab: Pfade anlegen und erlaubte Rollen wählen
+- Middleware erzwingt 403, wenn Rolle nicht in erlaubter Liste
+- Navigation blendet Einträge basierend auf Rolle und PageAccess aus
+
+## API
+
+- `GET/POST/DELETE /api/admin/page-access`
+- `POST /api/admin/roles/assign` (Rolle Nutzer/Gruppe zuweisen/entziehen)
+
+

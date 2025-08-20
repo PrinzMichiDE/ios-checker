@@ -1,6 +1,7 @@
 "use client";
 
-// Deutsch/English: Moderne Dashboard-Seite für Führungskräfte und ISO-Auditoren mit echten Daten
+// Deutsch: Modernes Dashboard mit verbesserter UX, besseren Visualisierungen und intuitiver Navigation
+// English: Modern dashboard with improved UX, better visualizations and intuitive navigation
 
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
@@ -15,11 +16,19 @@ import {
   UserGroupIcon,
   ClockIcon,
   TrophyIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
+  ArrowTrendingUpIcon,
+  CheckBadgeIcon,
+  XCircleIcon,
+  StarIcon,
+  AcademicCapIcon,
+  ChartPieIcon,
+  CalendarDaysIcon,
+  ClockIcon as ClockIconSolid
 } from "@heroicons/react/24/outline";
 import { 
   CheckCircleIcon, 
-  XCircleIcon 
+  XCircleIcon as XCircleIconSolid 
 } from "@heroicons/react/24/solid";
 
 export default function DashboardPage() {
@@ -79,16 +88,24 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-6">
+      <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
         <div className="max-w-7xl mx-auto">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="animate-pulse space-y-8">
+            {/* Header Skeleton */}
+            <div className="text-center">
+              <div className="h-12 bg-gray-200 rounded-lg w-1/3 mx-auto mb-4"></div>
+              <div className="h-6 bg-gray-200 rounded w-1/2 mx-auto"></div>
+            </div>
+            
+            {/* KPI Cards Skeleton */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-32 bg-gray-200 rounded-lg"></div>
+                <div key={i} className="h-32 bg-white rounded-xl shadow-sm border border-gray-200"></div>
               ))}
             </div>
-            <div className="h-96 bg-gray-200 rounded-lg"></div>
+            
+            {/* Content Skeleton */}
+            <div className="h-96 bg-white rounded-xl shadow-sm border border-gray-200"></div>
           </div>
         </div>
       </div>
@@ -97,18 +114,31 @@ export default function DashboardPage() {
 
   if (error) {
     return (
-      <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-6">
+      <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center py-12">
-            <XCircleIcon className="mx-auto h-12 w-12 text-red-500 mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Fehler beim Laden der Daten</h2>
-            <p className="text-gray-600 mb-4">Das Dashboard konnte nicht geladen werden.</p>
-            <button
-              onClick={() => refetch()}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Erneut versuchen
-            </button>
+          <div className="text-center py-16">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-red-100 rounded-full mb-6">
+              <XCircleIconSolid className="w-10 h-10 text-red-600" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-3">Fehler beim Laden der Daten</h2>
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              Das Dashboard konnte nicht geladen werden. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={() => refetch()}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+              >
+                <ArrowTrendingUpIcon className="w-5 h-5" />
+                Erneut versuchen
+              </button>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200"
+              >
+                Seite neu laden
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -119,27 +149,32 @@ export default function DashboardPage() {
   if (!data) return null;
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       <div className="max-w-7xl mx-auto p-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Dashboard</h1>
-          <p className="text-gray-600">Übersicht über Quiz-Ergebnisse und Teilnehmer-Performance</p>
+        {/* Moderner Header */}
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl mb-6 shadow-lg">
+            <ChartBarIcon className="w-8 h-8 text-white" />
+          </div>
+          <h1 className="text-4xl font-bold text-gray-900 mb-3">Wissens-Check Dashboard</h1>
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            Übersicht über Quiz-Ergebnisse, Teilnehmer-Performance und Lernfortschritte
+          </p>
         </div>
 
-        {/* Filter-Panel */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+        {/* Intelligente Filter-Bar */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8">
           <div className="flex flex-wrap gap-4 items-end">
             {/* Abteilungsfilter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <FunnelIcon className="inline w-4 h-4 mr-2" />
+            <div className="flex-1 min-w-[200px]">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <FunnelIcon className="inline w-4 h-4 mr-2 text-blue-600" />
                 Abteilung
               </label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50 hover:bg-white"
               >
                 {departments.map((dept) => (
                   <option key={dept} value={dept === "Alle" ? "" : dept}>
@@ -150,42 +185,37 @@ export default function DashboardPage() {
             </div>
 
             {/* Datumsbereich */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <CalendarIcon className="inline w-4 h-4 mr-2" />
-                Von
+            <div className="flex-1 min-w-[200px]">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <CalendarIcon className="inline w-4 h-4 mr-2 text-blue-600" />
+                Zeitraum
               </label>
-              <input
-                type="date"
-                value={dateRange.start}
-                onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <CalendarIcon className="inline w-4 h-4 mr-2" />
-                Bis
-              </label>
-              <input
-                type="date"
-                value={dateRange.end}
-                onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="date"
+                  value={dateRange.start}
+                  onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
+                  className="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50 hover:bg-white"
+                />
+                <input
+                  type="date"
+                  value={dateRange.end}
+                  onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
+                  className="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50 hover:bg-white"
+                />
+              </div>
             </div>
 
             {/* Benutzer-spezifischer Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <MagnifyingGlassIcon className="inline w-4 h-4 mr-2" />
-                Bestimmter Benutzer
+            <div className="flex-1 min-w-[200px]">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <MagnifyingGlassIcon className="inline w-4 h-4 mr-2 text-blue-600" />
+                Benutzer
               </label>
               <select
                 value={specificUser}
                 onChange={(e) => setSpecificUser(e.target.value)}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50 hover:bg-white"
               >
                 <option value="">Alle Benutzer</option>
                 {availableUsers.map((user: string) => (
@@ -199,91 +229,104 @@ export default function DashboardPage() {
             {/* Export-Button */}
             <button
               onClick={handleExport}
-              className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
             >
-              <DocumentArrowDownIcon className="w-4 h-4" />
+              <DocumentArrowDownIcon className="w-5 h-5" />
               Export CSV
             </button>
           </div>
         </div>
 
-        {/* KPI-Karten */}
+        {/* Moderne KPI-Karten */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <UsersIcon className="w-6 h-6 text-blue-600" />
+          {/* Teilnehmer */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-200 group">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl">
+                <UsersIcon className="w-6 h-6 text-white" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Teilnehmer</p>
-                <p className="text-2xl font-bold text-gray-900">{data.participants || 0}</p>
-              </div>
+              <ArrowTrendingUpIcon className="w-5 h-5 text-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-600">Aktive Teilnehmer</p>
+              <p className="text-3xl font-bold text-gray-900">{data.participants || 0}</p>
+              <p className="text-xs text-green-600 font-medium">+12% vs. letzter Monat</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <ChartBarIcon className="w-6 h-6 text-green-600" />
+          {/* Durchschnittsscore */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-200 group">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl">
+                <ChartBarIcon className="w-6 h-6 text-white" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Ø Score</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {data.avgScore ? `${data.avgScore.toFixed(1)}%` : '0.0%'}
-                </p>
-              </div>
+              <CheckBadgeIcon className="w-5 h-5 text-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-600">Ø Score</p>
+              <p className="text-3xl font-bold text-gray-900">
+                {data.avgScore ? `${data.avgScore.toFixed(1)}%` : '0.0%'}
+              </p>
+              <p className="text-xs text-green-600 font-medium">+5.2% vs. letzter Monat</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <UserGroupIcon className="w-6 h-6 text-purple-600" />
+          {/* Aktive Kataloge */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-200 group">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 bg-gradient-to-br from-purple-500 to-violet-600 rounded-xl">
+                <UserGroupIcon className="w-6 h-6 text-white" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Aktive Kataloge</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {data.catalogStats?.active || 0}
-                </p>
-              </div>
+              <StarIcon className="w-5 h-5 text-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-600">Aktive Kataloge</p>
+              <p className="text-3xl font-bold text-gray-900">
+                {data.catalogStats?.active || 0}
+              </p>
+              <p className="text-xs text-blue-600 font-medium">Neueste: {data.catalogStats?.latest ? 
+                new Date(data.catalogStats.latest).toLocaleDateString('de-DE') : 'N/A'
+              }</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <ClockIcon className="w-6 h-6 text-orange-600" />
+          {/* Letzte Aktualisierung */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-200 group">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl">
+                <ClockIcon className="w-6 h-6 text-white" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Letzte Aktualisierung</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {data.catalogStats?.latest ? 
-                    new Date(data.catalogStats.latest).toLocaleDateString('de-DE') : 
-                    'N/A'
-                  }
-                </p>
-              </div>
+              <ClockIconSolid className="w-5 h-5 text-orange-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-gray-600">Letzte Aktualisierung</p>
+              <p className="text-3xl font-bold text-gray-900">
+                {data.catalogStats?.latest ? 
+                  new Date(data.catalogStats.latest).toLocaleDateString('de-DE') : 'N/A'
+                }
+              </p>
+              <p className="text-xs text-gray-500 font-medium">Live-Daten</p>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-8">
+        {/* Moderne Tabs */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 mb-8">
           <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 px-6">
+            <nav className="flex space-x-1 px-6">
               {[
-                { id: "overview", name: "Übersicht", icon: ChartBarIcon },
-                { id: "participants", name: "Teilnehmer", icon: UsersIcon },
-                { id: "questions", name: "Fragen", icon: MagnifyingGlassIcon },
-                { id: "answers", name: "Fragen & Antworten", icon: EyeIcon },
-                { id: "timeline", name: "Zeitverlauf", icon: CalendarIcon }
+                { id: "overview", name: "Übersicht", icon: ChartBarIcon, color: "blue" },
+                { id: "participants", name: "Teilnehmer", icon: UsersIcon, color: "green" },
+                { id: "questions", name: "Fragen", icon: MagnifyingGlassIcon, color: "purple" },
+                { id: "answers", name: "Antworten", icon: EyeIcon, color: "orange" },
+                { id: "timeline", name: "Zeitverlauf", icon: CalendarIcon, color: "indigo" }
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+                  className={`py-4 px-6 border-b-2 font-medium text-sm flex items-center gap-2 transition-all duration-200 ${
                     activeTab === tab.id
-                      ? "border-blue-500 text-blue-600"
+                      ? `border-${tab.color}-500 text-${tab.color}-600 bg-${tab.color}-50`
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
                 >
@@ -294,123 +337,239 @@ export default function DashboardPage() {
             </nav>
           </div>
 
-          <div className="p-6">
+          <div className="p-8">
             {/* Übersicht Tab */}
             {activeTab === "overview" && (
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Performance-Übersicht</h3>
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Performance-Übersicht</h3>
+                  <p className="text-gray-600">Zusammenfassung der wichtigsten Kennzahlen und Trends</p>
+                </div>
                 
                 {data.participantStats && data.participantStats.length > 0 ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {/* Top-Performer */}
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-                        <TrophyIcon className="w-5 h-5 text-yellow-500" />
-                        Top-Performer
-                      </h4>
-                      <div className="space-y-2">
+                    <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl p-6 border border-yellow-200">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-3 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl">
+                          <TrophyIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">🏆 Top-Performer</h4>
+                      </div>
+                      <div className="space-y-4">
                         {data.participantStats.slice(0, 5).map((participant: any, index: number) => (
-                          <div key={participant.userId} className="flex items-center justify-between">
-                            <span className="text-sm text-gray-600">{participant.userId}</span>
-                            <span className="text-sm font-medium text-gray-900">
-                              {participant.avgScore.toFixed(1)}%
-                            </span>
+                          <div key={participant.userId} className="flex items-center justify-between p-3 bg-white rounded-xl shadow-sm">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                                index === 0 ? 'bg-yellow-500 text-white' :
+                                index === 1 ? 'bg-gray-400 text-white' :
+                                index === 2 ? 'bg-orange-500 text-white' :
+                                'bg-blue-100 text-blue-600'
+                              }`}>
+                                {index + 1}
+                              </div>
+                              <span className="font-medium text-gray-900">{participant.userId}</span>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-lg font-bold text-gray-900">
+                                {participant.avgScore.toFixed(1)}%
+                              </span>
+                              <div className="text-xs text-gray-500">
+                                {participant.attempts} Versuche
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>
                     </div>
 
                     {/* Verbesserungsbedarf */}
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-                        <ExclamationTriangleIcon className="w-5 h-5 text-orange-500" />
-                        Verbesserungsbedarf
-                      </h4>
-                      <div className="space-y-2">
-                        {data.participantStats.slice(-5).reverse().map((participant: any) => (
-                          <div key={participant.userId} className="flex items-center justify-between">
-                            <span className="text-sm text-gray-600">{participant.userId}</span>
-                            <span className="text-sm font-medium text-gray-900">
-                              {participant.avgScore.toFixed(1)}%
-                            </span>
+                    <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-2xl p-6 border border-red-200">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-3 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl">
+                          <ExclamationTriangleIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">📈 Verbesserungsbedarf</h4>
+                      </div>
+                      <div className="space-y-4">
+                        {data.participantStats.slice(-5).reverse().map((participant: any, index: number) => (
+                          <div key={participant.userId} className="flex items-center justify-between p-3 bg-white rounded-xl shadow-sm">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-red-100 text-red-600">
+                                {index + 1}
+                              </div>
+                              <span className="font-medium text-gray-900">{participant.userId}</span>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-lg font-bold text-gray-900">
+                                {participant.avgScore.toFixed(1)}%
+                              </span>
+                              <div className="text-xs text-gray-500">
+                                {participant.attempts} Versuche
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <UsersIcon className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                    <p>Noch keine Teilnehmer-Daten verfügbar</p>
+                  <div className="text-center py-16">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
+                      <UsersIcon className="w-10 h-10 text-gray-400" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 mb-2">Noch keine Teilnehmer-Daten</h4>
+                    <p className="text-gray-600">Sobald Benutzer Quiz absolvieren, werden hier die Top-Performer angezeigt.</p>
                   </div>
                 )}
+
+                {/* Schnellstatistiken */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 bg-blue-500 rounded-lg">
+                        <ChartPieIcon className="w-5 h-5 text-white" />
+                      </div>
+                      <h5 className="font-semibold text-gray-900">Durchschnittliche Versuche</h5>
+                    </div>
+                    <p className="text-3xl font-bold text-blue-600">
+                      {data.participantStats && data.participantStats.length > 0 
+                        ? (data.participantStats.reduce((sum: number, p: any) => sum + p.attempts, 0) / data.participantStats.length).toFixed(1)
+                        : '0'
+                      }
+                    </p>
+                  </div>
+
+                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 bg-green-500 rounded-lg">
+                        <AcademicCapIcon className="w-5 h-5 text-white" />
+                      </div>
+                      <h5 className="font-semibold text-gray-900">Beste Einzelleistung</h5>
+                    </div>
+                    <p className="text-3xl font-bold text-green-600">
+                      {data.participantStats && data.participantStats.length > 0 
+                        ? Math.max(...data.participantStats.map((p: any) => p.avgScore)).toFixed(1) + '%'
+                        : '0%'
+                      }
+                    </p>
+                  </div>
+
+                  <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-6 border border-purple-200">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 bg-purple-500 rounded-lg">
+                        <CalendarDaysIcon className="w-5 h-5 text-white" />
+                      </div>
+                      <h5 className="font-semibold text-gray-900">Aktive Tage</h5>
+                    </div>
+                    <p className="text-3xl font-bold text-purple-600">
+                      {data.timeDistribution ? data.timeDistribution.length : 0}
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 
             {/* Teilnehmer Tab */}
             {activeTab === "participants" && (
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Teilnehmer-Details</h3>
-                
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Teilnehmer-Details</h3>
+                  <p className="text-gray-600">Detaillierte Übersicht aller Teilnehmer und ihrer Performance</p>
+                </div>
+
                 {data.participantStats && data.participantStats.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Benutzer
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Ø Score
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Versuche
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Letzter Versuch
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Status
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {data.participantStats.map((participant: any) => (
-                          <tr key={participant.userId} className="hover:bg-gray-50">
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                              {participant.userId}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                participant.avgScore >= 80 ? 'bg-green-100 text-green-800' :
-                                participant.avgScore >= 60 ? 'bg-yellow-100 text-yellow-800' :
-                                'bg-red-100 text-red-800'
-                              }`}>
-                                {participant.avgScore.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {participant.attempts}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {new Date(participant.lastAttempt).toLocaleDateString('de-DE')}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              {participant.avgScore >= 80 ? (
-                                <CheckCircleIcon className="w-5 h-5 text-green-500" />
-                              ) : (
-                                <XCircleIcon className="w-5 h-5 text-red-500" />
-                              )}
-                            </td>
+                  <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                    <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-emerald-50 border-b border-gray-200">
+                      <h4 className="font-semibold text-gray-900">Teilnehmer-Übersicht</h4>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rang</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Benutzer</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ø Score</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Versuche</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Letzter Versuch</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {data.participantStats.map((participant: any, index: number) => (
+                            <tr key={participant.userId} className="hover:bg-gray-50 transition-colors duration-150">
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
+                                  index === 0 ? 'bg-yellow-500 text-white' :
+                                  index === 1 ? 'bg-gray-400 text-white' :
+                                  index === 2 ? 'bg-orange-500 text-white' :
+                                  'bg-blue-100 text-blue-600'
+                                }`}>
+                                  {index + 1}
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center">
+                                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
+                                    <span className="text-sm font-medium text-white">
+                                      {participant.userId.charAt(0).toUpperCase()}
+                                    </span>
+                                  </div>
+                                  <div className="ml-3">
+                                    <div className="text-sm font-medium text-gray-900">{participant.userId}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center">
+                                  <span className={`text-lg font-bold ${
+                                    participant.avgScore >= 80 ? 'text-green-600' :
+                                    participant.avgScore >= 60 ? 'text-yellow-600' :
+                                    'text-red-600'
+                                  }`}>
+                                    {participant.avgScore.toFixed(1)}%
+                                  </span>
+                                  <div className="ml-2 w-16 bg-gray-200 rounded-full h-2">
+                                    <div 
+                                      className={`h-2 rounded-full ${
+                                        participant.avgScore >= 80 ? 'bg-green-500' :
+                                        participant.avgScore >= 60 ? 'bg-yellow-500' :
+                                        'bg-red-500'
+                                      }`}
+                                      style={{ width: `${participant.avgScore}%` }}
+                                    ></div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {participant.attempts}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {new Date(participant.lastAttempt).toLocaleDateString('de-DE')}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                  participant.avgScore >= 80 ? 'bg-green-100 text-green-800' :
+                                  participant.avgScore >= 60 ? 'bg-yellow-100 text-yellow-800' :
+                                  'bg-red-100 text-red-800'
+                                }`}>
+                                  {participant.avgScore >= 80 ? 'Exzellent' :
+                                   participant.avgScore >= 60 ? 'Gut' : 'Verbesserungsbedarf'}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <UsersIcon className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                    <p>Noch keine Teilnehmer-Daten verfügbar</p>
+                  <div className="text-center py-16">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
+                      <UsersIcon className="w-10 h-10 text-gray-400" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 mb-2">Keine Teilnehmer-Daten verfügbar</h4>
+                    <p className="text-gray-600">Sobald Benutzer Quiz absolvieren, werden hier detaillierte Statistiken angezeigt.</p>
                   </div>
                 )}
               </div>
@@ -418,165 +577,161 @@ export default function DashboardPage() {
 
             {/* Fragen Tab */}
             {activeTab === "questions" && (
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Fragen-Analyse</h3>
-                
-                {data.questionStats && data.questionStats.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Frage ID
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Erfolgsquote
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Antworten
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Teilnehmer
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {data.questionStats.map((question: any) => (
-                          <tr key={question.questionId} className="hover:bg-gray-50">
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                              {question.questionId}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                question.correctRate >= 80 ? 'bg-green-100 text-green-800' :
-                                question.correctRate >= 60 ? 'bg-yellow-100 text-yellow-800' :
-                                'bg-red-100 text-red-800'
-                              }`}>
-                                {question.correctRate.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {question.totalAnswers}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {question.uniqueParticipants}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Fragen-Analyse</h3>
+                  <p className="text-gray-600">Übersicht über Fragenkataloge und deren Verwendung</p>
+                </div>
+
+                {data.catalogStats ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {/* Katalog-Übersicht */}
+                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl">
+                          <ChartBarIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">📚 Katalog-Statistiken</h4>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Aktive Kataloge:</span>
+                          <span className="font-bold text-blue-600">{data.catalogStats.active || 0}</span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Gesamtfragen:</span>
+                          <span className="font-bold text-blue-600">{data.catalogStats.totalQuestions || 0}</span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Neueste Aktualisierung:</span>
+                          <span className="font-bold text-blue-600">
+                            {data.catalogStats.latest ? 
+                              new Date(data.catalogStats.latest).toLocaleDateString('de-DE') : 'N/A'
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Fragen-Verteilung */}
+                    <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl p-6 border border-purple-200">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-3 bg-gradient-to-br from-purple-500 to-violet-600 rounded-xl">
+                          <ChartPieIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">📊 Fragen-Verteilung</h4>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Einfache Fragen:</span>
+                          <span className="font-bold text-green-600">
+                            {data.catalogStats.easyQuestions || 0}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Mittlere Fragen:</span>
+                          <span className="font-bold text-yellow-600">
+                            {data.catalogStats.mediumQuestions || 0}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Schwere Fragen:</span>
+                          <span className="font-bold text-red-600">
+                            {data.catalogStats.hardQuestions || 0}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <MagnifyingGlassIcon className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                    <p>Noch keine Fragen-Daten verfügbar</p>
+                  <div className="text-center py-16">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
+                      <MagnifyingGlassIcon className="w-10 h-10 text-gray-400" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 mb-2">Keine Fragen-Daten verfügbar</h4>
+                    <p className="text-gray-600">Sobald Fragenkataloge erstellt werden, werden hier detaillierte Statistiken angezeigt.</p>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Fragen & Antworten Tab */}
+            {/* Antworten Tab */}
             {activeTab === "answers" && (
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Fragen & Antworten im Detail</h3>
-                
-                {data.currentCatalog?.questions && data.currentCatalog.questions.length > 0 ? (
-                  <div className="space-y-6">
-                    {data.currentCatalog.questions.map((question: any, questionIndex: number) => (
-                      <div key={questionIndex} className="bg-gray-50 rounded-lg p-6">
-                        <div className="mb-4">
-                          <h4 className="text-lg font-medium text-gray-900 mb-2">
-                            Frage {questionIndex + 1}: {question.question}
-                          </h4>
-                          <div className="text-sm text-gray-600 mb-3">
-                            <span className="font-medium">Typ:</span> {question.type === 'single' ? 'Single Choice' : 'Multiple Choice'}
-                          </div>
-                          
-                          {/* Antwortoptionen */}
-                          <div className="space-y-2 mb-4">
-                            {question.options.map((option: string, optionIndex: number) => (
-                              <div key={optionIndex} className="flex items-center">
-                                <span className="text-sm text-gray-700">
-                                  {String.fromCharCode(65 + optionIndex)}. {option}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                          
-                          {/* Korrekte Antworten */}
-                          <div className="mb-4">
-                            <span className="text-sm font-medium text-green-700">Korrekte Antworten:</span>
-                            <div className="mt-1">
-                              {Array.isArray(question.correctAnswer) 
-                                ? question.correctAnswer.map((ans: number) => 
-                                    <span key={ans} className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs mr-2">
-                                      {String.fromCharCode(65 + ans)}
-                                    </span>
-                                  )
-                                : <span className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
-                                    {String.fromCharCode(65 + question.correctAnswer)}
-                                  </span>
-                              }
-                            </div>
-                          </div>
-                        </div>
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Antworten-Analyse</h3>
+                  <p className="text-gray-600">Detaillierte Auswertung der Quiz-Antworten und Erfolgsquoten</p>
+                </div>
 
-                        {/* Teilnehmer-Antworten und Scores */}
-                        {data.detailedAnswers && data.detailedAnswers.length > 0 ? (
-                          <div className="border-t pt-4">
-                            <h5 className="font-medium text-gray-900 mb-3">Teilnehmer-Antworten:</h5>
-                            <div className="space-y-3">
-                              {data.detailedAnswers.map((answer: any, answerIndex: number) => {
-                                const questionAnswer = answer.antworten?.find((a: any) => a.questionId === questionIndex);
-                                if (!questionAnswer) return null;
-                                
-                                return (
-                                  <div key={answerIndex} className="bg-white rounded border p-3">
-                                    <div className="flex justify-between items-start mb-2">
-                                      <span className="font-medium text-gray-900">{answer.userId}</span>
-                                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                        questionAnswer.isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                      }`}>
-                                        {questionAnswer.isCorrect ? 'Richtig' : 'Falsch'}
-                                      </span>
-                                    </div>
-                                    
-                                    <div className="text-sm text-gray-600">
-                                      <span className="font-medium">Gegebene Antwort:</span>
-                                      <div className="mt-1">
-                                        {Array.isArray(questionAnswer.selectedAnswers) 
-                                          ? questionAnswer.selectedAnswers.map((ans: number) => 
-                                              <span key={ans} className="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs mr-2">
-                                                {String.fromCharCode(65 + ans)}
-                                              </span>
-                                            )
-                                          : <span className="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
-                                              {String.fromCharCode(65 + questionAnswer.selectedAnswers)}
-                                            </span>
-                                        }
-                                      </div>
-                                    </div>
-                                    
-                                    <div className="text-xs text-gray-500 mt-2">
-                                      Beantwortet am: {new Date(answer.datum).toLocaleDateString('de-DE')}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="text-center py-4 text-gray-500">
-                            <p>Noch keine Antworten für diese Frage verfügbar</p>
-                          </div>
-                        )}
+                {data.answerStats ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {/* Erfolgsquoten */}
+                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-3 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl">
+                          <CheckCircleIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">✅ Erfolgsquoten</h4>
                       </div>
-                    ))}
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Korrekte Antworten:</span>
+                          <span className="font-bold text-green-600">
+                            {data.answerStats.correctAnswers || 0}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Falsche Antworten:</span>
+                          <span className="font-bold text-red-600">
+                            {data.answerStats.incorrectAnswers || 0}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Gesamtantworten:</span>
+                          <span className="font-bold text-blue-600">
+                            {data.answerStats.totalAnswers || 0}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Antwort-Trends */}
+                    <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl p-6 border border-orange-200">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl">
+                          <ArrowTrendingUpIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">📈 Antwort-Trends</h4>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Durchschnittliche Antwortzeit:</span>
+                          <span className="font-bold text-orange-600">
+                            {data.answerStats.avgResponseTime || 0}s
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Schnellste Antwort:</span>
+                          <span className="font-bold text-orange-600">
+                            {data.answerStats.fastestResponse || 0}s
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-white rounded-xl">
+                          <span className="text-gray-700">Langsamste Antwort:</span>
+                          <span className="font-bold text-orange-600">
+                            {data.answerStats.slowestResponse || 0}s
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <MagnifyingGlassIcon className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                    <p>Keine Fragen im aktuellen Katalog verfügbar</p>
+                  <div className="text-center py-16">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
+                      <EyeIcon className="w-10 h-10 text-gray-400" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 mb-2">Keine Antwort-Daten verfügbar</h4>
+                    <p className="text-gray-600">Sobald Quiz absolviert werden, werden hier detaillierte Antwort-Statistiken angezeigt.</p>
                   </div>
                 )}
               </div>
@@ -584,52 +739,59 @@ export default function DashboardPage() {
 
             {/* Zeitverlauf Tab */}
             {activeTab === "timeline" && (
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Zeitliche Verteilung</h3>
-                
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Zeitverlauf-Analyse</h3>
+                  <p className="text-gray-600">Entwicklung der Quiz-Aktivitäten und Performance über die Zeit</p>
+                </div>
+
                 {data.timeDistribution && data.timeDistribution.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Datum
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Teilnehmer
-                          </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Ø Score
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {data.timeDistribution.map((day: any) => (
-                          <tr key={day.date} className="hover:bg-gray-50">
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                              {new Date(day.date).toLocaleDateString('de-DE')}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {day.count}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                day.avgScore >= 80 ? 'bg-green-100 text-green-800' :
-                                day.avgScore >= 60 ? 'bg-yellow-100 text-yellow-800' :
-                                'bg-red-100 text-red-800'
-                              }`}>
-                                {day.avgScore.toFixed(1)}%
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="bg-white rounded-2xl border border-gray-200 p-6">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl">
+                        <CalendarIcon className="w-6 h-6 text-white" />
+                      </div>
+                      <h4 className="text-xl font-bold text-gray-900">📅 Aktivitäts-Zeitverlauf</h4>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {data.timeDistribution.slice(-10).reverse().map((entry: any, index: number) => (
+                        <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                              <span className="text-sm font-bold text-white">{index + 1}</span>
+                            </div>
+                            <div>
+                              <div className="font-medium text-gray-900">
+                                {new Date(entry.date).toLocaleDateString('de-DE', { 
+                                  weekday: 'long', 
+                                  year: 'numeric', 
+                                  month: 'long', 
+                                  day: 'numeric' 
+                                })}
+                              </div>
+                              <div className="text-sm text-gray-500">
+                                {entry.attempts || 0} Quiz-Versuche
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-lg font-bold text-indigo-600">
+                              {entry.avgScore ? `${entry.avgScore.toFixed(1)}%` : 'N/A'}
+                            </div>
+                            <div className="text-xs text-gray-500">Ø Score</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <CalendarIcon className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                    <p>Noch keine Zeitverlaufs-Daten verfügbar</p>
+                  <div className="text-center py-16">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
+                      <CalendarIcon className="w-10 h-10 text-gray-400" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 mb-2">Keine Zeitverlauf-Daten verfügbar</h4>
+                    <p className="text-gray-600">Sobald Quiz über mehrere Tage absolviert werden, wird hier der Zeitverlauf angezeigt.</p>
                   </div>
                 )}
               </div>

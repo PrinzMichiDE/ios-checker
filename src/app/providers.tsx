@@ -8,6 +8,7 @@ import { useState } from "react";
 import { SessionProvider } from "next-auth/react";
 import { NextIntlClientProvider } from "next-intl";
 import de from "@/i18n/messages/de.json";
+import Script from "next/script";
 
 type ProvidersProps = {
 	children: React.ReactNode;
@@ -24,6 +25,13 @@ export function Providers({ children }: ProvidersProps) {
 					timeZone="Europe/Berlin"
 				>
 					{children}
+					{/* Deutsch/English: n8n Chat Widget Einbindung (optional, via Env) */}
+					{process.env.NEXT_PUBLIC_N8N_CHAT_URL ? (
+						<Script
+							src={process.env.NEXT_PUBLIC_N8N_CHAT_URL}
+							strategy="afterInteractive"
+						/>
+					) : null}
 				</NextIntlClientProvider>
 			</QueryClientProvider>
 		</SessionProvider>

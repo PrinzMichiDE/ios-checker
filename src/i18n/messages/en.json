@@ -10,5 +10,22 @@
     "validation": "Please enter valid credentials (password ≥ 12 characters).",
     "disabled": "Basic Auth is disabled."
   }
+  ,
+  "dashboard": {
+    "title": "Dashboard",
+    "filters": "Filters",
+    "noData": "No data available"
+  },
+  "quiz": {
+    "title": "Daily Knowledge Check",
+    "start": "Start quiz",
+    "submit": "Submit answers"
+  },
+  "mfa": {
+    "title": "Multi-Factor Authentication",
+    "prompt": "Please enter your TOTP code.",
+    "verify": "Verify",
+    "error": "MFA validation failed"
+  }
 }
 

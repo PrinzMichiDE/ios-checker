@@ -7,6 +7,7 @@ import Credentials from "next-auth/providers/credentials";
 import prisma from "@/lib/prismaClient";
 import bcrypt from "bcrypt";
 import { z } from "zod";
+import { checkRateLimit, rateLimitKeyParts } from "@/lib/rateLimit";
 
 const isBasicEnabled = process.env.AUTH_BASIC_ENABLED === "true";
 const demoUsername = process.env.BASIC_AUTH_USERNAME ?? "";
@@ -36,11 +37,25 @@ export const authOptions: NextAuthOptions = {
 					async authorize(credentials) {
 						const schema = z.object({ 
 							username: z.string().min(1), 
-							password: z.string().min(12) 
+							password: z.string()
+								.min(12)
+								.regex(/[A-Z]/, "MISSING_UPPERCASE")
+								.regex(/[a-z]/, "MISSING_LOWERCASE")
+								.regex(/\d/, "MISSING_DIGIT")
+								.regex(/[^A-Za-z0-9]/, "MISSING_SPECIAL")
 						});
 						const parsed = schema.safeParse(credentials);
 						if (!parsed.success) return null;
 						const { username, password } = parsed.data;
+
+						// Rate-Limit Login-Versuche (Username-gebunden)
+						const rl = checkRateLimit(rateLimitKeyParts([
+							"login",
+							username,
+						]));
+						if (!rl.allowed) {
+							return null;
+						}
 						
 						// Deutsch: Optionaler .env-Kurzschluss für Demo/Tests
 						// English: Optional .env short-circuit for demo/tests
@@ -72,11 +87,14 @@ export const authOptions: NextAuthOptions = {
 			if (user && (user as any).role) (token as any).role = (user as any).role;
 			if (account?.provider) (token as any).authType = account.provider === "credentials" ? "basic" : "oauth";
 			(token as any).role = (token as any).role ?? "mitarbeiter";
+			// MFA-Flag initialisieren (für Demo default=false)
+			(token as any).mfaVerified = (token as any).mfaVerified ?? false;
 			return token;
 		},
 		async session({ session, token }) {
 			(session.user as DefaultSession["user"] & { role?: string }).role = (token as any).role;
 			(session as any).authType = (token as any).authType ?? "oauth";
+			(session as any).mfaVerified = (token as any).mfaVerified ?? false;
 			return session;
 		},
 

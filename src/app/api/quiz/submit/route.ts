@@ -6,6 +6,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth";
 import prisma from "@/lib/prismaClient";
 import { encryptAesGcm } from "@/lib/crypto";
+import { z } from "zod";
+import { checkRateLimit, rateLimitKeyParts } from "@/lib/rateLimit";
+import { ok, err } from "@/lib/apiResponse";
+import { validateCsrfToken } from "@/lib/csrf";
 
 // Deutsch/English: Quiz-Submit-API für das Speichern von Quiz-Ergebnissen
 export async function POST(request: NextRequest) {
@@ -13,31 +17,49 @@ export async function POST(request: NextRequest) {
     // Authentifizierung prüfen
     const session = await getServerSession(authOptions);
     if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: "UNAUTHORIZED" },
-        { status: 401 }
-      );
+      return err("UNAUTHORIZED", { status: 401 });
     }
 
-    // Request-Body validieren
+    // CSRF prüfen (Double-Submit) – optional: nur validieren, wenn Header mitgeliefert wird
+    const csrfHeader = request.headers.get("x-csrf-token");
+    if (csrfHeader) {
+      const csrfSecret = process.env.NEXTAUTH_SECRET || process.env.ENCRYPTION_KEY || "csrf-secret";
+      if (!(await validateCsrfToken(csrfSecret))) {
+        return err("CSRF_INVALID", { status: 403 });
+      }
+    }
+
+    // Rate Limit (IP + User)
+    const clientIp = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "ip:unknown";
+    const rl = checkRateLimit(rateLimitKeyParts(["quiz-submit", clientIp, session.user.name ?? "anon"]));
+    if (!rl.allowed) {
+      return err("RATE_LIMITED", { status: 429, meta: { resetAt: rl.resetAt } });
+    }
+
+    // Request-Body validieren (Zod)
+    const schema = z.object({
+      fragenkatalogId: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]),
+      antworten: z.array(z.any()),
+      punkte: z.number().int().min(0),
+    }).strict();
+
     const body = await request.json();
-    const { fragenkatalogId, antworten, punkte } = body;
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) {
+      return err("INVALID_REQUEST", { status: 400, details: parsed.error.flatten() });
+    }
+    const { fragenkatalogId, antworten, punkte } = parsed.data as { fragenkatalogId: number | string; antworten: unknown[]; punkte: number };
 
     console.log("Quiz Submit Request:", { fragenkatalogId, antworten, punkte });
 
-    if (!fragenkatalogId || !Array.isArray(antworten) || typeof punkte !== 'number') {
-      console.error("Ungültige Request-Daten:", body);
-      return NextResponse.json(
-        { success: false, error: "INVALID_REQUEST", details: "Fehlende oder ungültige Felder" },
-        { status: 400 }
-      );
-    }
+    // IDs sicher parsen
+    const fragenkatalogIdNum = typeof fragenkatalogId === "string" ? parseInt(fragenkatalogId, 10) : fragenkatalogId;
 
     // Prüfen ob Benutzer bereits teilgenommen hat
     const existingResult = await prisma.mitarbeiterErgebnis.findFirst({
       where: {
         userId: session.user.name!,
-        fragenkatalogId: parseInt(fragenkatalogId)
+        fragenkatalogId: fragenkatalogIdNum
       }
     });
 
@@ -78,7 +100,7 @@ export async function POST(request: NextRequest) {
       userAgent: request.headers.get('user-agent') || 'unknown',
       ip: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
       userId: session.user.name,
-      fragenkatalogId: parseInt(fragenkatalogId)
+      fragenkatalogId: fragenkatalogIdNum
     };
 
     let processedAuditLog;
@@ -103,7 +125,7 @@ export async function POST(request: NextRequest) {
     const result = await prisma.mitarbeiterErgebnis.create({
       data: {
         userId: session.user.name!,
-        fragenkatalogId: parseInt(fragenkatalogId),
+        fragenkatalogId: fragenkatalogIdNum,
         antworten: processedAntworten,
         punkte: punkte,
         auditLog: processedAuditLog
@@ -112,35 +134,14 @@ export async function POST(request: NextRequest) {
 
     console.log("Quiz-Ergebnis erfolgreich gespeichert:", result.id);
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        id: result.id,
-        punkte: result.punkte,
-        datum: result.datum,
-        encrypted: !!process.env.ENCRYPTION_KEY
-      }
-    });
+    return ok({ id: result.id, punkte: result.punkte, datum: result.datum, encrypted: !!process.env.ENCRYPTION_KEY });
 
   } catch (error) {
-    console.error("Quiz Submit API Fehler:", error);
-    
     // Detailliertere Fehlermeldungen
     if (error instanceof Error) {
-      return NextResponse.json(
-        { 
-          success: false, 
-          error: "INTERNAL_ERROR",
-          details: error.message 
-        },
-        { status: 500 }
-      );
+      return err("INTERNAL_ERROR", { status: 500, details: error.message });
     }
-    
-    return NextResponse.json(
-      { success: false, error: "INTERNAL_ERROR" },
-      { status: 500 }
-    );
+    return err("INTERNAL_ERROR", { status: 500 });
   }
 }
 

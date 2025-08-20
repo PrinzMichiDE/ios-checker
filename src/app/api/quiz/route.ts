@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth";
 import prisma from "@/lib/prismaClient";
 import { decryptAesGcm } from "@/lib/crypto";
+import { ok, err } from "@/lib/apiResponse";
+import { checkRateLimit, rateLimitKeyParts } from "@/lib/rateLimit";
+import { assertRole } from "@/lib/rbac";
 
 // Deutsch/English: Quiz-API für das Abrufen von Fragenkatalogen mit monatlichen zufälligen Fragen
 export async function GET(request: NextRequest) {
@@ -10,10 +13,13 @@ export async function GET(request: NextRequest) {
     // Authentifizierung prüfen
     const session = await getServerSession(authOptions);
     if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: "UNAUTHORIZED" },
-        { status: 401 }
-      );
+      return err("UNAUTHORIZED", { status: 401 });
+    }
+
+    // Rate Limit pro Nutzer
+    const rl = checkRateLimit(rateLimitKeyParts(["quiz", session.user.name ?? "anon"]));
+    if (!rl.allowed) {
+      return err("RATE_LIMITED", { status: 429, meta: { resetAt: rl.resetAt } });
     }
 
     // Benutzerrolle aus der Datenbank abrufen (über username statt email)
@@ -23,10 +29,13 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json(
-        { success: false, error: "USER_NOT_FOUND" },
-        { status: 404 }
-      );
+      return err("USER_NOT_FOUND", { status: 404 });
+    }
+
+    // RBAC: Alle Rollen dürfen Quiz ziehen, optional strenger gestalten
+    const guard = assertRole(user.role, ["mitarbeiter", "fuehrungskraft", "iso-auditor", "admin"]);
+    if (!guard.allowed) {
+      return err("INSUFFICIENT_PERMISSIONS", { status: 403 });
     }
 
     // Fragenkatalog abrufen (verschlüsselt) - neuester zuerst
@@ -35,10 +44,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!fragenkatalog) {
-      return NextResponse.json(
-        { success: false, error: "NO_ACTIVE_CATALOG" },
-        { status: 404 }
-      );
+      return err("NO_ACTIVE_CATALOG", { status: 404 });
     }
 
     // Fragen verarbeiten (verschlüsselt oder unverschlüsselt)
@@ -71,10 +77,7 @@ export async function GET(request: NextRequest) {
     } catch (error) {
       console.error("Fehler beim Verarbeiten der Fragen:", error);
       console.error("Fragen-Content:", fragenkatalog.fragen);
-      return NextResponse.json(
-        { success: false, error: "QUESTIONS_PARSING_FAILED" },
-        { status: 500 }
-      );
+      return err("QUESTIONS_PARSING_FAILED", { status: 500 });
     }
 
     // Tägliche zufällige Fragen für diesen Benutzer auswählen
@@ -98,35 +101,29 @@ export async function GET(request: NextRequest) {
     });
 
     if (existingResult) {
-      return NextResponse.json(
-        { success: false, error: "ALREADY_COMPLETED_TODAY" },
-        { status: 400 }
-      );
+      return err("ALREADY_COMPLETED_TODAY", { status: 400 });
     }
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        id: fragenkatalog.id,
-        title: `Täglicher Wissens-Check`,
-        description: `15 zufällige Fragen für ${today.toLocaleDateString('de-DE')}`,
-        fragen: {
-          ...fragen,
-          questions: dailyQuestions
-        },
-        maxPunkte: dailyQuestions.length,
-        totalAvailable: fragen.questions?.length || 0,
-        dailySelection: true,
-        date: today.toISOString()
-      }
+    return ok({
+      id: fragenkatalog.id,
+      title: `Täglicher Wissens-Check` as const,
+      description: `15 zufällige Fragen für ${today.toLocaleDateString('de-DE')}`,
+      fragen: {
+        ...fragen,
+        questions: dailyQuestions,
+      },
+      maxPunkte: dailyQuestions.length,
+      totalAvailable: fragen.questions?.length || 0,
+      dailySelection: true,
+      date: today.toISOString(),
     });
 
   } catch (error) {
     console.error("Quiz API Fehler:", error);
-    return NextResponse.json(
-      { success: false, error: "INTERNAL_ERROR" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return err("INTERNAL_ERROR", { status: 500, details: error.message });
+    }
+    return err("INTERNAL_ERROR", { status: 500 });
   }
 }
 
